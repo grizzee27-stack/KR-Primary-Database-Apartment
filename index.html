@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kunci Realty Apartment Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-deep: #0a1530;
+    --navy-mid: #0f1e44;
+    --navy-card: #14264d;
+    --navy-line: #1f3567;
+    --yellow: #FFC72C;
+    --yellow-soft: #FFE082;
+    --cyan: #22D3EE;
+    --cyan-soft: #67E8F9;
+    --white: #F8FAFC;
+    --grey: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--navy-deep);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(34,211,238,0.08), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(255,199,44,0.06), transparent 50%);
+    color: var(--white);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+  .container { max-width: 1320px; margin: 0 auto; }
+
+  header { margin-bottom: 48px; border-bottom: 1px solid var(--navy-line); padding-bottom: 32px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.05;
+    color: var(--yellow);
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h1 .accent { font-style: italic; font-weight: 500; color: var(--yellow-soft); }
+  .subtitle { color: var(--cyan-soft); font-size: 15px; max-width: 680px; }
+  .meta-row {
+    display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--grey); letter-spacing: 0.1em;
+  }
+  .meta-row span strong { color: var(--white); font-weight: 500; }
+
+  .filters {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-line);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .filter-group { margin-bottom: 20px; }
+  .filter-group:last-child { margin-bottom: 0; }
+  .filter-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--yellow);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .filter-label::before { content: ''; width: 12px; height: 1px; background: var(--yellow); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: transparent;
+    border: 1px solid var(--navy-line);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 8px 16px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+  .chip.active { background: var(--cyan); color: var(--navy-deep); border-color: var(--cyan); font-weight: 600; }
+  .chip.active-yellow { background: var(--yellow); color: var(--navy-deep); border-color: var(--yellow); font-weight: 600; }
+
+  .search-row {
+    display: flex; gap: 12px; align-items: stretch;
+    margin-bottom: 20px;
+  }
+  .search-input {
+    flex: 1;
+    background: var(--navy-deep);
+    border: 1px solid var(--navy-line);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { outline: none; border-color: var(--cyan); }
+  .search-input::placeholder { color: var(--grey); }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    padding: 0 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover { background: var(--yellow); color: var(--navy-deep); }
+
+  .results-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+  }
+  .results-bar .count { color: var(--cyan); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-line);
+    border-radius: 6px;
+    padding: 30px;
+    display: flex; flex-direction: column;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--yellow);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .card:hover::before { transform: scaleX(1); }
+
+  .card-header { margin-bottom: 22px; }
+  .card-area {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .card-area .dot { width: 4px; height: 4px; background: var(--cyan); border-radius: 50%; }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--yellow);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .card-developer {
+    font-size: 12px;
+    color: var(--cyan-soft);
+    font-style: italic;
+    line-height: 1.4;
+  }
+  .card-developer .architect {
+    display: block; font-style: normal; color: var(--grey); margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.05em;
+  }
+
+  .card-section { margin-bottom: 18px; }
+  .card-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card-section-value {
+    font-size: 13px;
+    color: var(--white);
+    line-height: 1.55;
+  }
+
+  .tower-block {
+    background: rgba(34,211,238,0.04);
+    border-left: 2px solid var(--cyan);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 0 4px 4px 0;
+    font-size: 12.5px;
+    color: var(--white);
+  }
+  .tower-block:last-child { margin-bottom: 0; }
+  .tower-block .tower-name {
+    color: var(--cyan); font-weight: 600; font-size: 12px;
+    display: block; margin-bottom: 2px;
+  }
+
+  .price-line {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.06);
+    font-size: 12.5px;
+  }
+  .price-line:last-child { border-bottom: none; }
+  .price-line .unit { color: var(--white); flex: 1; }
+  .price-line .price { color: var(--yellow-soft); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; text-align: right; white-space: nowrap; }
+
+  .usp-list { padding-left: 0; list-style: none; }
+  .usp-list li {
+    position: relative; padding-left: 18px; margin-bottom: 10px;
+    font-size: 12.5px; line-height: 1.55; color: var(--white);
+  }
+  .usp-list li:last-child { margin-bottom: 0; }
+  .usp-list li::before {
+    content: ''; position: absolute; left: 0; top: 8px;
+    width: 8px; height: 1px; background: var(--yellow);
+  }
+  .usp-list li strong { color: var(--yellow-soft); font-weight: 600; }
+
+  .selling-points {
+    border-top: 1px dashed var(--navy-line);
+    padding-top: 18px;
+    margin-top: auto;
+  }
+  .sp-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .sp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sp-tag {
+    font-size: 11px;
+    background: rgba(34,211,238,0.1);
+    color: var(--cyan);
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid rgba(34,211,238,0.25);
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--grey);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 20px;
+  }
+
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--navy-line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  footer .seal { color: var(--yellow); }
+
+  @media (max-width: 600px) {
+    body { padding: 32px 16px 60px; }
+    .grid { grid-template-columns: 1fr; }
+    .card { padding: 24px; }
+    .search-row { flex-direction: column; }
+    .reset-btn { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Kunci Realty · Internal Reference</div>
+    <h1>Apartment <span class="accent">Database</span></h1>
+    <p class="subtitle">Curated index of premium and ultra-luxury apartment complexes in Kunci Realty's primary project pipeline — filterable by area, complex, and selling-point profile.</p>
+    <div class="meta-row">
+      <span><strong id="totalCount">9</strong> COMPLEXES</span>
+      <span><strong id="areaCount">7</strong> AREAS</span>
+      <span><strong>v1.1</strong> · 2026</span>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search by complex name, developer, architect, or keyword…" />
+      <button class="reset-btn" id="resetBtn">Reset Filters</button>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Area</div>
+      <div class="chip-row" id="areaChips"></div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Selling Point Profile</div>
+      <div class="chip-row" id="spChips"></div>
+    </div>
+  </section>
+
+  <div class="results-bar">
+    <div>SHOWING <span class="count" id="showingCount">9</span> / 9 COMPLEXES</div>
+    <div id="activeFiltersLabel">NO ACTIVE FILTERS</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div>KUNCI REALTY · <span class="seal">KUNCI PROPERTI TERBAIK ANDA</span></div>
+    <div>JAKARTA · INTERNAL TOOL</div>
+  </footer>
+</div>
+
+<script>
+const data = [
+  {
+    name: "Savyavasa",
+    area: "Dharmawangsa",
+    developer: "JSI Group · Swire Properties",
+    architect: "SCDA Architects (Singapore) — Principal: Soo K. Chan",
+    location: "Jl. Dharmawangsa–Brawijaya · ±3 Hectares (very low density)",
+    towers: [{ name: "3 Towers (Tower 1 = Signature)", desc: "Tower 1 features the 'Sky Bungalow' double-height ceiling units (±6m vertical living-room volume)." }],
+    pricing: [
+      { unit: "2BR · ±133 m²", price: "IDR 8.8 M" },
+      { unit: "3BR · ±195 m²", price: "IDR 13.4 M" },
+      { unit: "3+1BR Luxury · ±254 m²", price: "IDR 18 M" },
+      { unit: "4BR Signature · ±264–325 m²", price: "IDR 18.25 M – 26.15 M" }
+    ],
+    targetBuyer: "Buyers seeking landed-house volumes at altitude · Old-money Dharmawangsa families · International HNWI familiar with Swire's Hong Kong / Singapore portfolio",
+    usps: [
+      { title: "The Swire Standard", text: "First residential project in Indonesia by Swire. Buyers are buying into the same quality lineage as Opus Hong Kong or Eden Singapore." },
+      { title: "Green Living (1km Track)", text: "Jogging track winds through a preserved mini-forest. Feels like Ubud, not Jakarta." },
+      { title: "Double-Height Ceilings (Tower 1)", text: "'Sky Bungalow' concept with ~6m living-room volume — creates a landed-house feel inside an apartment." },
+      { title: "Smart Community", text: "Proprietary app for visitor management, facility booking, and even air-quality monitoring." }
+    ],
+    sellingPoints: ["Branded Residence", "Ultra-Luxury", "Low Density", "Wellness", "Smart Community", "Old Money"]
+  },
+  {
+    name: "Verde Two",
+    area: "Kuningan",
+    developer: "Farpoint (Gunung Sewu Group)",
+    architect: "Johnson Fain SWA · Yabu Pushelberg (Interior)",
+    location: "Jl. Kuningan Mulia, Setiabudi (the 'quiet' side of Kuningan) · 8,600 m² site · 6,000 m² amenities · 312 units total",
+    towers: [
+      { name: "Monteverde (124 units)", desc: "The ultra-luxury tower. Centralized Double Air Filtration (PM 2.5), private lifts for all units, combine units available." },
+      { name: "Terraverde (186 units)", desc: "The lifestyle tower. Shares resort facilities, common lift lobby for some units, no built-in air filtration." }
+    ],
+    pricing: [
+      { unit: "Terraverde · 2BR ±177 m²", price: "Price on Request" },
+      { unit: "Terraverde · 2BR Corner ±187 m²", price: "Price on Request" },
+      { unit: "Terraverde · 3BR Corner ±211 m²", price: "Price on Request" },
+      { unit: "Terraverde · 3BR ±230 m²", price: "Price on Request" },
+      { unit: "Monteverde · 4BR Combine ±460 m²", price: "IDR 31 M Furnished" }
+    ],
+    targetBuyer: "Young couples · Families with kids · Pet lovers · 5 min to Kota Kasablanka · 10 min to Mega Kuningan · 15 min to Plaza Indonesia",
+    usps: [
+      { title: "The 'Breathable' Apartment (Monteverde)", text: "First apartment in Indonesia with centralized Double Air Filtration — removes 99% of PM 2.5. Inside, the air is cleaner than the Swiss Alps." },
+      { title: "Yabu Pushelberg Design", text: "Lobby, lounge, and function room read like a 6-star boutique hotel in New York. Highly photogenic." },
+      { title: "Pet Friendly", text: "One of the most dog-friendly luxury compounds in Kuningan — sensory garden included." },
+      { title: "Resort in the City", text: "6,000 m² of amenities. Pool area feels like Bali, not Jakarta." }
+    ],
+    sellingPoints: ["Ultra-Luxury", "Pet Friendly", "Resort-Style", "Wellness", "Family-Oriented"]
+  },
+  {
+    name: "The Newton 1 — Ciputra World Jakarta 2",
+    area: "Kuningan",
+    developer: "Ciputra Group (via Ciputra World Jakarta 2)",
+    architect: "Johnson Fain SWA · Yabu Pushelberg (Interior)",
+    location: "Ciputra World 2 area, Karet Kuningan · Adjacent to Citadine Hotel",
+    towers: [{ name: "1 Tower", desc: "Part of the Ciputra World 2 superblock — direct access to KYZN wellness hub and retail (Kopitagram, Twilight Delight, Starbucks)." }],
+    pricing: [
+      { unit: "Studio · 24 m²", price: "IDR 1.3 M" },
+      { unit: "1BR · 40 m²", price: "IDR 1.8 – 2.8 M" },
+      { unit: "2BR · 60 m²", price: "IDR 3 M+" }
+    ],
+    targetBuyer: "Young professionals (25–40) · Singles & newlyweds · Mid-level executives, consultants, bankers, startup leads · First-time CBD buyers · Small investors targeting expat / office-worker tenants",
+    usps: [
+      { title: "The Walk-to-Work Factor", text: "5-minute walk to Tokopedia Tower, DBS Tower, Standard Chartered, and Sampoerna Strategic." },
+      { title: "Affordable Entry into Ciputra World", text: "Own a unit in a prestigious Ciputra superblock for a fraction of The Orchard or MyHome pricing." },
+      { title: "Active Lifestyle Hub (KYZN)", text: "Premium wellness / sports hub inside the complex — not just a gym, a community." },
+      { title: "High Rental Yield", text: "Affordable + Grade-A office adjacency = extremely high rental occupancy." }
+    ],
+    sellingPoints: ["CBD Walk-to-Work", "Investment / High Yield", "Wellness", "Mall-Integrated"]
+  },
+  {
+    name: "Regent Residences",
+    area: "Gatot Subroto",
+    developer: "KG Global Developments (with Regent Hotels & Resorts)",
+    architect: "DP Architects Singapore · Prada Tata Int'l (Mangkuluhur masterplan)",
+    location: "Mangkuluhur City · ±4 Hectares · Adjacent to SCBD & Sudirman",
+    towers: [{ name: "1–2 Residence Towers (above hotel floors)", desc: "Part of the mixed-use Mangkuluhur City superblock with hotel + office components." }],
+    pricing: [
+      { unit: "2–3BR · ±100–250 m² (Rental)", price: "IDR 30 – 70 jt/month" },
+      { unit: "3BR · ±251 m²", price: "IDR 17.5 M+" },
+      { unit: "4BR / Penthouse · ±506 m²", price: "IDR 30 M+" }
+    ],
+    targetBuyer: "Ultra-elite (old money / new money) · Business owners & conglomerate family members · High-profile expats familiar with branded residences · Status-driven buyers · Second / third-home buyers (not primary residence)",
+    usps: [
+      { title: "Ultra-Luxury Branded Living", text: "Located in Mangkuluhur City, one of Jakarta's premium nodes, close to SCBD & Sudirman." },
+      { title: "Hotel-Residence Integration", text: "Concierge, lifestyle, and hotel-grade services (concierge, limo options, butler-style touchpoints)." },
+      { title: "Skyline Panorama", text: "Panoramic Jakarta skyline views from upper floors." }
+    ],
+    sellingPoints: ["Branded Residence", "Ultra-Luxury", "CBD Walk-to-Work", "Hotel-Integrated"]
+  },
+  {
+    name: "The Elements Apartment",
+    area: "Kuningan",
+    developer: "Sinar Mas Land",
+    architect: "—",
+    location: "Epicentrum / Kuningan · Connected to Epicentrum Walk lifestyle district",
+    towers: [
+      { name: "Serenity Tower", desc: "Dual-tower configuration with shared facilities." },
+      { name: "Harmony Tower", desc: "Connected to retail & cinema access via Epicentrum Walk." }
+    ],
+    pricing: [
+      { unit: "2BR · 96–127 m²", price: "from IDR 4.2 M+" },
+      { unit: "3BR · ±139 m²", price: "IDR 5.5 – 7 M+" }
+    ],
+    targetBuyer: "Upper-middle to upper-class families · Professional couples with 1–2 kids · Executives & managers working in Kuningan / Sudirman / Gatot Subroto · Buyers wanting mall + office + entertainment access while staying 'proper'",
+    usps: [
+      { title: "Dual Tower at Epicentrum", text: "Directly connected to retail & lifestyle destination — cinema, F&B, fitness." },
+      { title: "Semi-Luxury + Lifestyle Amenities", text: "Cinematic access, business spaces, and fitness studios in one complex." },
+      { title: "Strategic Kuningan CBD Access", text: "Transit and city-life vibes with multiple route options to the CBD." }
+    ],
+    sellingPoints: ["Mall-Integrated", "Family-Oriented", "CBD Walk-to-Work"]
+  },
+  {
+    name: "Two Sudirman",
+    area: "Sudirman",
+    developer: "PT Central Sudirman Development (Mitsubishi Estate Group · Taspen Group · Benhil Property)",
+    architect: "NBBJ (USA)",
+    location: "Jl. Jenderal Sudirman Kav. 2, Thamrin–Kuningan border · ±3 Hectares",
+    towers: [{ name: "1 Tower", desc: "Low-density single-tower configuration on a 3-hectare CBD plot — rare in Jakarta." }],
+    pricing: [
+      { unit: "2BR · 175–192 m²", price: "from IDR 11 M+" },
+      { unit: "3BR · 259–277 m²", price: "from IDR 16 – 17 M+" },
+      { unit: "4BR · 308–320 m²", price: "from IDR 20 M+" },
+      { unit: "Penthouse", price: "By Request (puluhan M)" }
+    ],
+    targetBuyer: "Senior professionals · C-level executives · Expatriates · High-net-worth investors seeking low-density luxury in the CBD heart with privacy, fast work access, and stable investment value",
+    usps: [
+      { title: "Low-Density Luxury in the CBD Heart", text: "Prime Sudirman location, very low density for its land size, premium privacy and quick access to SCBD–Thamrin business core. Stable premium investment profile." }
+    ],
+    sellingPoints: ["Ultra-Luxury", "Low Density", "CBD Walk-to-Work", "Investment / High Yield"]
+  },
+  {
+    name: "Pakubuwono Spring",
+    area: "Simprug",
+    developer: "The Pakubuwono Development (Simprug Arteri Realty)",
+    architect: "Airmas Asri (Local Partner) · Kinden Corp (MEP) · LERA (Structural)",
+    location: "Jl. Teuku Nyak Arief, Kebayoran Lama (Simprug) · ±1.9 Hectares",
+    towers: [
+      { name: "Apple Tower", desc: "Twin-tower configuration · 100% residential, no mall underneath." },
+      { name: "Cherry Tower", desc: "Modern compact format compared to Pakubuwono Signature." }
+    ],
+    pricing: [
+      { unit: "2BR Standard", price: "IDR 5.5 – 6.5 M" },
+      { unit: "4BR Combined Unit", price: "IDR 11 – 13 M" },
+      { unit: "Junior Penthouse", price: "IDR 15 M++" }
+    ],
+    targetBuyer: "Pakubuwono brand loyalists · Families wanting Simprug school access (JIS) · Wellness-driven HNWI · Buyers prioritizing build quality and maintenance reputation",
+    usps: [
+      { title: "Authentic Japanese Onsen", text: "Only high-end Jakarta apartment with real Japanese-style Onsen (indoor + outdoor) and Zen gardens." },
+      { title: "The Pakubuwono Standard", text: "Legendary Pakubuwono build quality, maintenance, and security — in a more modern, compact format than Signature." },
+      { title: "Strategic Simprug Location", text: "Easy access to Senayan (CBD) right turn, Permata Hijau left turn. Flood-free access points." },
+      { title: "100% Residential", text: "No mall underneath — guaranteed privacy and low traffic." }
+    ],
+    sellingPoints: ["Branded Residence", "Wellness", "Family-Oriented", "Low Density"]
+  },
+  {
+    name: "Le Parc",
+    area: "Thamrin",
+    developer: "PT Putragaya Wahana (same developer as Autograph & Luminary Towers)",
+    architect: "—",
+    location: "Inside Thamrin Nine Superblock · Connected to Autograph Tower / Agora Mall · Jl. M.H. Thamrin",
+    towers: [
+      { name: "The Mansion", desc: "Classic European luxury · High ceilings · Single-floor sprawling units." },
+      { name: "The Townhomes", desc: "Multi-level duplex / triplex units · Feel like a landed house." },
+      { name: "The Terraces", desc: "Modern contemporary · Large balconies · Vertical gardens." }
+    ],
+    pricing: [
+      { unit: "The Terraces · 3BR / 4BR · 193–280 m²", price: "IDR 16 – 25 M" },
+      { unit: "The Mansion · 400–600 m²", price: "IDR 30 – 45 M+" },
+      { unit: "The Townhomes · 600 m²+", price: "IDR 40 – 60 M+" }
+    ],
+    targetBuyer: "Ultra-HNWI families who could afford a Menteng house but prefer apartment security · Business tycoons in the adjacent Autograph / Luminary towers · Sophisticated European / American expats who prefer townhouse layouts over glass-box high-rises",
+    usps: [
+      { title: "The Atrium (The Garden)", text: "Massive European-style internal courtyard, fully air-conditioned with a glass roof." },
+      { title: "Superblock Integration", text: "Direct access to Autograph Tower (tallest building in the Southern Hemisphere), Agora Mall, and future Dukuh Atas MRT underground tunnel connectivity." },
+      { title: "Low Density", text: "Unlike the 50-story towers nearby, Le Parc offers privacy, fewer neighbors, and quicker elevator access." },
+      { title: "Pet Friendly", text: "One of the very few ultra-luxury CBD residences with explicit pet-friendly zones." }
+    ],
+    sellingPoints: ["Ultra-Luxury", "Pet Friendly", "Low Density", "Family-Oriented", "Mall-Integrated"]
+  },
+  {
+    name: "The St. Regis Residences Jakarta",
+    area: "Thamrin",
+    developer: "Rajawali Property Group",
+    architect: "Gensler (Architecture) · G.A. Design (Interiors)",
+    location: "Inside Thamrin Nine Superblock · Connected to Autograph Tower / Agora Mall · Jl. M.H. Thamrin",
+    towers: [{ name: "1 Residential Tower", desc: "Completely separate entrance, lobby, and facilities from the St. Regis Hotel — residents do not mix with hotel guests." }],
+    pricing: [
+      { unit: "Sky Residence · 3BR · 355–373 m²", price: "IDR 33 – 40 M (~90–100 jt/m²)" },
+      { unit: "Sky Villa · 4BR Duplex · ±730 m²", price: "IDR 75 – 85 M+" },
+      { unit: "Sky Palace · Penthouse · ±1,200 m²", price: "POA (IDR 100 M+)" }
+    ],
+    targetBuyer: "Old-money conglomerates wanting a modern 'sky mansion' near Menteng · Super-HNWI investors with global property portfolios building Jakarta exposure · C-suite of MNCs who need a residence that doubles as a private business-entertainment venue",
+    usps: [
+      { title: "Legacy & Brand", text: "Carries the St. Regis 'Astor' legacy — Marriott International's highest luxury tier." },
+      { title: "The Service (The Real USP)", text: "Signature St. Regis Butler Service handles deliveries, packing / unpacking, beverage service, restaurant reservations. Not just concierge." },
+      { title: "Specific Layout", text: "Wide-frontage units — living rooms designed extra-wide to maximize Jakarta skyline panorama." },
+      { title: "Privacy", text: "Fully separated from hotel operations. Residents access hotel amenities only by choice." }
+    ],
+    sellingPoints: ["Branded Residence", "Ultra-Luxury", "Old Money", "Hotel-Integrated", "Mall-Integrated"]
+  }
+];
+
+const allAreas = [...new Set(data.map(d => d.area))].sort();
+const allSPs = [...new Set(data.flatMap(d => d.sellingPoints))].sort();
+
+let activeAreas = new Set();
+let activeSPs = new Set();
+let searchTerm = "";
+
+const areaChips = document.getElementById('areaChips');
+const spChips = document.getElementById('spChips');
+const grid = document.getElementById('grid');
+const showingCount = document.getElementById('showingCount');
+const activeFiltersLabel = document.getElementById('activeFiltersLabel');
+const searchInput = document.getElementById('searchInput');
+const resetBtn = document.getElementById('resetBtn');
+
+document.getElementById('totalCount').textContent = data.length;
+document.getElementById('areaCount').textContent = allAreas.length;
+
+function makeChip(label, set, colorClass) {
+  const btn = document.createElement('button');
+  btn.className = 'chip';
+  btn.textContent = label;
+  btn.onclick = () => {
+    if (set.has(label)) { set.delete(label); btn.classList.remove('active', 'active-yellow'); }
+    else { set.add(label); btn.classList.add(colorClass); }
+    render();
+  };
+  return btn;
+}
+allAreas.forEach(a => areaChips.appendChild(makeChip(a, activeAreas, 'active')));
+allSPs.forEach(s => spChips.appendChild(makeChip(s, activeSPs, 'active-yellow')));
+
+searchInput.oninput = e => { searchTerm = e.target.value.toLowerCase().trim(); render(); };
+resetBtn.onclick = () => {
+  activeAreas.clear(); activeSPs.clear(); searchTerm = "";
+  searchInput.value = "";
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active', 'active-yellow'));
+  render();
+};
+
+function render() {
+  const filtered = data.filter(d => {
+    if (activeAreas.size && !activeAreas.has(d.area)) return false;
+    if (activeSPs.size && !d.sellingPoints.some(sp => activeSPs.has(sp))) return false;
+    if (searchTerm) {
+      const hay = (
+        d.name + ' ' + d.developer + ' ' + d.architect + ' ' + d.location + ' ' +
+        d.targetBuyer + ' ' + d.usps.map(u => u.title + ' ' + u.text).join(' ') + ' ' +
+        d.sellingPoints.join(' ')
+      ).toLowerCase();
+      if (!hay.includes(searchTerm)) return false;
+    }
+    return true;
+  });
+
+  showingCount.textContent = filtered.length;
+  const activeBits = [];
+  if (activeAreas.size) activeBits.push(`${activeAreas.size} AREA${activeAreas.size > 1 ? 'S' : ''}`);
+  if (activeSPs.size) activeBits.push(`${activeSPs.size} TAG${activeSPs.size > 1 ? 'S' : ''}`);
+  if (searchTerm) activeBits.push('SEARCH');
+  activeFiltersLabel.textContent = activeBits.length ? activeBits.join(' · ') + ' ACTIVE' : 'NO ACTIVE FILTERS';
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty">No complexes match the current filters.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(d => `
+    <article class="card">
+      <div class="card-header">
+        <div class="card-area"><span class="dot"></span>${d.area}</div>
+        <h2 class="card-name">${d.name}</h2>
+        <div class="card-developer">
+          ${d.developer}
+          ${d.architect && d.architect !== '—' ? `<span class="architect">ARCHITECT: ${d.architect}</span>` : ''}
+        </div>
+      </div>
+
+      <div class="card-section">
+        <div class="card-section-label">Location & Site</div>
+        <div class="card-section-value">${d.location}</div>
+      </div>
+
+      <div class="card-section">
+        <div class="card-section-label">Tower Configuration</div>
+        ${d.towers.map(t => `
+          <div class="tower-block">
+            <span class="tower-name">${t.name}</span>
+            ${t.desc}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card-section">
+        <div class="card-section-label">Type & Price Range</div>
+        <div>
+          ${d.pricing.map(p => `
+            <div class="price-line">
+              <span class="unit">${p.unit}</span>
+              <span class="price">${p.price}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card-section">
+        <div class="card-section-label">Target Buyer</div>
+        <div class="card-section-value">${d.targetBuyer}</div>
+      </div>
+
+      <div class="card-section">
+        <div class="card-section-label">Unique Selling Points</div>
+        <ul class="usp-list">
+          ${d.usps.map(u => `<li><strong>${u.title}.</strong> ${u.text}</li>`).join('')}
+        </ul>
+      </div>
+
+      <div class="selling-points">
+        <div class="sp-label">Selling Point Tags</div>
+        <div class="sp-tags">
+          ${d.sellingPoints.map(sp => `<span class="sp-tag">${sp}</span>`).join('')}
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
